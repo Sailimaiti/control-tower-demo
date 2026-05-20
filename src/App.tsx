@@ -5,12 +5,13 @@ import { WorldMap } from '@/components/WorldMap';
 import { KPICard } from '@/components/KPICard';
 import { ProcessFlow, MilestoneProgress } from '@/components/ProcessFlow';
 import { ReturnsDashboard, ReturnOrderDetail } from '@/components/ReturnsDashboard';
-import { TimelineDashboard } from '@/components/TimelineDashboard';
-import { TimeRangeSelector } from '@/components/TimeRangeSelector';
+import { ForwarderDashboard } from '@/components/ForwarderDashboard';
+
+
 import { GlassTooltip, useTooltip } from '@/components/GlassTooltip';
 import { CarrierPortal } from '@/components/CarrierPortal';
 import {
-  KPI_DATA, ORDERS, RETURN_ORDERS, CARRIERS, NODES,
+  KPI_DATA, ORDERS, RETURN_ORDERS, NODES,
   getSupplier, getForwarder, getRouteNodes, getRouteCategoryColor, getRouteCategoryBg,
   MILESTONES, filterOrdersByTimeRange, generateNodeStats, generateMilestoneStats,
 } from '@/data/mockData';
@@ -18,11 +19,10 @@ import type { Order, ReturnOrder, TimeRangeValue, RouteCategory } from '@/types'
 import gsap from 'gsap';
 import {
   ChevronRight, AlertTriangle, Package,
-  TrendingUp, TrendingDown, Minus,
   Truck, PlaneTakeoff, ClipboardCheck,
   FileCheck, Route, PlaneLanding, Building2,
 } from 'lucide-react';
-import * as echarts from 'echarts';
+
 
 // Helper: get current node name for an order
 function getOrderCurrentNodeName(order: Order): string {
@@ -48,6 +48,7 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
   const [timeRange, setTimeRange] = useState<TimeRangeValue>('month');
   const [nodeStatsRoute, setNodeStatsRoute] = useState<RouteCategory>('c');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [msRouteFilter, setMsRouteFilter] = useState<'dom' | 'oversea'>('oversea');
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,7 +58,11 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
   }, []);
 
   const timeFilteredOrders = filterOrdersByTimeRange(ORDERS, timeRange);
-  const milestoneStats = generateMilestoneStats(timeFilteredOrders);
+  const msFilteredOrders = timeFilteredOrders.filter(o => {
+    if (msRouteFilter === 'dom') return o.routeCategory === 'dom';
+    return o.routeCategory !== 'dom'; // oversea: a/b/c
+  });
+  const milestoneStats = generateMilestoneStats(msFilteredOrders);
   
   const filteredOrders = timeFilteredOrders.filter(o => {
     if (orderFilter === '紧急' && o.urgency !== 'AOG') return false;
@@ -72,7 +77,7 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
   const nodeStats = generateNodeStats(timeFilteredOrders, nodeStatsRoute);
 
   const urgencyTag = (u: string) => {
-    if (u === 'AOG') return <span className="tag tag-aog">AOG</span>;
+    if (u === 'AOG') return <span className="tag tag-aog">急件</span>;
     if (u === '返回件') return <span className="tag tag-rtn">返回件</span>;
     return <span className="tag tag-normal">常规</span>;
   };
@@ -209,18 +214,18 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
         </div>
       </div>
 
-      {/* AOG Orders */}
+      {/* 急件 Orders */}
       <div className="anim-in glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle className="w-4 h-4 text-rose-500" />
-          <h3 className="text-sm font-bold text-white">AOG订单专项展示</h3>
+          <h3 className="text-sm font-bold text-white">急件订单专项展示</h3>
           <span className="text-xs text-rose-400 font-mono-data ml-2">{ORDERS.filter(o => o.urgency === 'AOG').length} 单紧急处理中</span>
         </div>
         <div className="overflow-x-auto scrollbar-thin">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-slate-500 border-b border-white/8">
-                <th className="text-left py-2 px-2">AOG订单号</th>
+                <th className="text-left py-2 px-2">急件订单号</th>
                 <th className="text-left py-2 px-2">当前节点</th>
                 <th className="text-left py-2 px-2">状态</th>
                 <th className="text-left py-2 px-2">延误原因</th>
@@ -258,6 +263,15 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
           <div className="flex items-center gap-3">
             <h3 className="text-sm font-bold text-white">全流程统一里程碑看板</h3>
             <span className="text-xs text-slate-400">基于当前筛选周期统计</span>
+            <div className="flex gap-1 ml-2">
+              {([['oversea', '海外'], ['dom', '国内']] as const).map(([key, label]) => (
+                <button key={key} onClick={() => setMsRouteFilter(key)}
+                  className="px-2 py-0.5 rounded text-[10px] transition-all"
+                  style={{ background: msRouteFilter === key ? 'rgba(59,130,246,0.15)' : 'transparent', color: msRouteFilter === key ? '#60a5fa' : '#64748b', border: msRouteFilter === key ? '1px solid rgba(59,130,246,0.3)' : '1px solid transparent' }}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <div className="grid grid-cols-7 gap-3">
@@ -417,7 +431,7 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
                           <div key={o.id} className="flex items-center justify-between py-1.5 px-2 rounded" style={{ background: 'rgba(255,255,255,0.03)' }}>
                             <div className="flex items-center gap-2">
                               <span className="text-xs text-sky-400 font-mono-data">{o.po}</span>
-                              <span className={`tag ${o.urgency === 'AOG' ? 'tag-aog' : 'tag-normal'}`}>{o.urgency}</span>
+                              <span className={`tag ${o.urgency === 'AOG' ? 'tag-aog' : 'tag-normal'}`}>{o.urgency === 'AOG' ? '急件' : o.urgency}</span>
                             </div>
                             <div className="flex items-center gap-3 text-xs">
                               <span className="text-slate-400">SLA: <span className="font-mono-data">{sla}h</span></span>
@@ -445,198 +459,7 @@ const OverviewDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ 
 
 
 
-// ============================================================
-// 3. 货代履约 (with Radar Chart)
-// ============================================================
-const ForwarderDashboard: React.FC<{ onSelectOrder: (id: string) => void }> = ({ onSelectOrder }) => {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [sortBy, setSortBy] = useState<'composite' | 'delay'>('composite');
-  const radarRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const radarCharts = useRef<Map<string, echarts.ECharts>>(new Map());
 
-  useEffect(() => {
-    if (contentRef.current) {
-      gsap.fromTo(contentRef.current.querySelectorAll('.ff-anim'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.06, ease: 'power2.out' });
-    }
-  }, []);
-
-  // Initialize radar charts per carrier
-  useEffect(() => {
-    CARRIERS.forEach(c => {
-      const el = radarRefs.current.get(c.id);
-      if (!el) return;
-      if (radarCharts.current.has(c.id)) radarCharts.current.get(c.id)!.dispose();
-      const chart = echarts.init(el);
-      const option: echarts.EChartsOption = {
-        backgroundColor: 'transparent',
-        radar: {
-          indicator: [
-            { name: '提货', max: 100 },
-            { name: '机场', max: 100 },
-            { name: '交付', max: 100 },
-            { name: '准时率', max: 100 },
-            { name: '上传率', max: 100 },
-          ],
-          shape: 'polygon',
-          splitNumber: 4,
-          axisName: { color: '#64748b', fontSize: 9 },
-          splitLine: { lineStyle: { color: 'rgba(100,116,139,0.1)' } },
-          splitArea: { show: false },
-          axisLine: { lineStyle: { color: 'rgba(100,116,139,0.1)' } },
-          radius: '65%',
-        },
-        series: [{
-          type: 'radar',
-          data: [{
-            value: [c.pickupTimeliness, c.airportOpTimeliness, c.deliveryTimeliness, c.onTimeRate, c.uploadRate],
-            name: c.name,
-            areaStyle: { color: c.compositeScore >= 90 ? 'rgba(16,185,129,0.2)' : c.compositeScore >= 85 ? 'rgba(59,130,246,0.2)' : 'rgba(239,68,68,0.2)' },
-            lineStyle: { color: c.compositeScore >= 90 ? '#10b981' : c.compositeScore >= 85 ? '#3b82f6' : '#ef4444', width: 1.5 },
-            itemStyle: { color: c.compositeScore >= 90 ? '#10b981' : c.compositeScore >= 85 ? '#3b82f6' : '#ef4444' },
-          }],
-        }],
-        tooltip: {
-          trigger: 'item',
-          backgroundColor: '#1e293b',
-          borderColor: '#334155',
-          textStyle: { color: '#e2e8f0', fontSize: 11 },
-        },
-      };
-      chart.setOption(option);
-      radarCharts.current.set(c.id, chart);
-    });
-
-    const handleResize = () => radarCharts.current.forEach(c => c.resize());
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      radarCharts.current.forEach(c => c.dispose());
-    };
-  }, []);
-
-  const sortedCarriers = [...CARRIERS].sort((a, b) => sortBy === 'composite' ? b.compositeScore - a.compositeScore : b.delayRatio - a.delayRatio);
-
-  const TrendIcon = ({ trend }: { trend: string }) => {
-    if (trend === 'up') return <TrendingUp className="w-3 h-3 text-emerald-400" />;
-    if (trend === 'down') return <TrendingDown className="w-3 h-3 text-rose-400" />;
-    return <Minus className="w-3 h-3 text-slate-400" />;
-  };
-
-  const delayedOrders = [...ORDERS].filter(o => o.status === 'overdue' || o.status === 'warning').slice(0, 5);
-
-  return (
-    <div ref={contentRef} className="space-y-4">
-      <div className="ff-anim flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold text-white">货代履约看板</h2>
-          <p className="text-xs text-slate-400 mt-1">5家核心货代综合评分（雷达图）与延误订单分析</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <TimeRangeSelector />
-          <div className="flex gap-1">
-            {([['composite', '综合评分'], ['delay', '延误排名']] as const).map(([key, label]) => (
-              <button key={key} onClick={() => setSortBy(key)}
-                className="px-3 py-1 rounded text-xs transition-all"
-                style={{ background: sortBy === key ? 'rgba(59,130,246,0.15)' : 'transparent', color: sortBy === key ? '#60a5fa' : '#64748b', border: sortBy === key ? '1px solid rgba(59,130,246,0.3)' : '1px solid transparent' }}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Radar Grid - 5 carriers */}
-      <div className="ff-anim grid grid-cols-5 gap-3">
-        {sortedCarriers.map((c) => (
-          <div key={c.id} className="glass-panel p-3 flex flex-col">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-sm font-semibold text-white truncate">{c.name.split(' ')[0]}</span>
-              <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: c.type === '海外' ? 'rgba(59,130,246,0.1)' : 'rgba(16,185,129,0.1)', color: c.type === '海外' ? '#60a5fa' : '#34d399' }}>{c.type}</span>
-            </div>
-            <div ref={el => { if (el) radarRefs.current.set(c.id, el); }} style={{ height: '160px' }} />
-            <div className="flex items-center justify-between mt-1">
-              <div className="text-center">
-                <div className="text-lg font-bold font-mono-data" style={{ color: c.compositeScore >= 90 ? '#34d399' : c.compositeScore >= 85 ? '#60a5fa' : '#f87171' }}>{c.compositeScore}</div>
-                <div className="text-sm text-slate-500">综合分</div>
-              </div>
-              <div className="text-center">
-                <div className="text-lg font-bold font-mono-data text-white">{c.onTimeRate}%</div>
-                <div className="text-sm text-slate-500">准时率</div>
-              </div>
-              <TrendIcon trend={c.trend} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Detail Table + Top Delayed */}
-      <div className="ff-anim grid grid-cols-2 gap-4">
-        {/* Carrier Detail */}
-        <div className="glass-panel p-4">
-          <h3 className="text-sm font-bold text-white mb-3">货代履约详情</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-slate-500 border-b border-white/8">
-                  <th className="text-left py-2 px-1">排名</th>
-                  <th className="text-left py-2 px-1">货代</th>
-                  <th className="text-left py-2 px-1">提货</th>
-                  <th className="text-left py-2 px-1">机场</th>
-                  <th className="text-left py-2 px-1">交付</th>
-                  <th className="text-left py-2 px-1">准时率</th>
-                  <th className="text-left py-2 px-1">上传率</th>
-                  <th className="text-left py-2 px-1">综合分</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedCarriers.map((c, idx) => (
-                  <tr key={c.id} className="border-b border-white/4 hover:bg-white/5 transition-colors">
-                    <td className="py-2 px-1">
-                      <span className="font-mono-data font-bold" style={{ color: idx === 0 ? '#fbbf24' : '#94a3b8' }}>#{idx + 1}</span>
-                    </td>
-                    <td className="py-2 px-1 text-white">{c.name.split(' ')[0]}</td>
-                    <td className="py-2 px-1 font-mono-data" style={{ color: c.pickupTimeliness >= 90 ? '#34d399' : '#fbbf24' }}>{c.pickupTimeliness}</td>
-                    <td className="py-2 px-1 font-mono-data" style={{ color: c.airportOpTimeliness >= 90 ? '#34d399' : '#fbbf24' }}>{c.airportOpTimeliness}</td>
-                    <td className="py-2 px-1 font-mono-data" style={{ color: c.deliveryTimeliness >= 90 ? '#34d399' : '#fbbf24' }}>{c.deliveryTimeliness}</td>
-                    <td className="py-2 px-1 font-mono-data text-white">{c.onTimeRate}%</td>
-                    <td className="py-2 px-1 font-mono-data" style={{ color: c.uploadRate >= 90 ? '#34d399' : '#fbbf24' }}>{c.uploadRate}%</td>
-                    <td className="py-2 px-1 font-mono-data font-bold" style={{ color: c.compositeScore >= 90 ? '#34d399' : c.compositeScore >= 85 ? '#60a5fa' : '#f87171' }}>{c.compositeScore}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Top Delayed */}
-        <div className="glass-panel p-4">
-          <h3 className="text-sm font-bold text-white mb-3">延误最严重 Top 订单</h3>
-          <div className="space-y-2">
-            {delayedOrders.map((o, idx) => {
-              const fwd = getForwarder(o.forwarder);
-              return (
-                <div key={o.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-white/5 transition-colors cursor-pointer" onClick={() => onSelectOrder(o.id)}>
-                  <span className="text-rose-500 font-mono-data font-bold text-sm">#{idx + 1}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-white font-medium truncate">{o.po}</span>
-                      {o.urgency === 'AOG' ? <span className="tag tag-aog">AOG</span> : o.urgency === '返回件' ? <span className="tag tag-rtn">返回件</span> : <span className="tag tag-normal">常规</span>}
-                    </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-slate-400">{fwd?.name || o.forwarder}</span>
-                      <span className="text-xs text-slate-500">{getOrderCurrentNodeName(o)}</span>
-                    </div>
-                  </div>
-                  <span className="tag tag-status-overdue">超时</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // ============================================================
 // 4. 订单管理
@@ -661,7 +484,7 @@ const OrderManagementDashboard: React.FC<{ onSelectOrder: (id: string) => void }
   });
 
   const urgencyTag = (u: string) => {
-    if (u === 'AOG') return <span className="tag tag-aog">AOG</span>;
+    if (u === 'AOG') return <span className="tag tag-aog">急件</span>;
     if (u === '返回件') return <span className="tag tag-rtn">返回件</span>;
     return <span className="tag tag-normal">常规</span>;
   };
@@ -675,7 +498,7 @@ const OrderManagementDashboard: React.FC<{ onSelectOrder: (id: string) => void }
         </div>
         <div className="flex items-center gap-2">
           <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.04)' }}>
-            {([['all', '全部'], ['AOG', 'AOG'], ['常规', '常规']] as const).map(([key, label]) => (
+            {([["all", "全部"], ["AOG", "急件"], ['常规', '常规']] as const).map(([key, label]) => (
               <button key={key} onClick={() => setFilterType(key)}
                 className="px-3 py-1 rounded text-sm font-medium transition-all"
                 style={{ background: filterType === key ? 'rgba(59,130,246,0.15)' : 'transparent', color: filterType === key ? '#60a5fa' : '#64748b' }}>{label}</button>
@@ -719,7 +542,7 @@ const OrderManagementDashboard: React.FC<{ onSelectOrder: (id: string) => void }
         </div>
         <div className="glass-panel p-4 flex items-center gap-4">
           <AlertTriangle className="w-8 h-8 text-rose-400" />
-          <div><div className="text-2xl font-bold text-rose-400 font-mono-data">{ORDERS.filter(o => o.urgency === 'AOG').length}</div><div className="text-xs text-slate-400">AOG紧急订单</div></div>
+          <div><div className="text-2xl font-bold text-rose-400 font-mono-data">{ORDERS.filter(o => o.urgency === 'AOG').length}</div><div className="text-xs text-slate-400">急件订单</div></div>
         </div>
         <div className="glass-panel p-4 flex items-center gap-4">
           <Truck className="w-8 h-8 text-amber-400" />
@@ -799,7 +622,7 @@ const OrderDetail: React.FC<{ order: Order; onBack: () => void }> = ({ order, on
         </button>
         <h2 className="text-lg font-bold text-white">订单详情</h2>
         <span className="font-mono-data text-sky-400 font-semibold">{order.po}</span>
-        {order.urgency === 'AOG' ? <span className="tag tag-aog">AOG</span> : order.urgency === '返回件' ? <span className="tag tag-rtn">返回件</span> : <span className="tag tag-normal">常规</span>}
+        {order.urgency === 'AOG' ? <span className="tag tag-aog">急件</span> : order.urgency === '返回件' ? <span className="tag tag-rtn">返回件</span> : <span className="tag tag-normal">常规</span>}
         {order.status === 'overdue' ? <span className="tag tag-status-overdue">超时</span> : order.status === 'warning' ? <span className="tag tag-status-warn">预警</span> : <span className="tag tag-status-done">正常</span>}
       </div>
 
@@ -939,9 +762,8 @@ const AppContent: React.FC = () => {
       <TopNavigation />
       <main className="pt-[72px] px-6 pb-6">
         {state.activeTab === '全链路监控' && <OverviewDashboard onSelectOrder={handleSelectOrder} />}
-        {state.activeTab === '环节时效看板' && <TimelineDashboard />}
-        {state.activeTab === '货代履约' && <ForwarderDashboard onSelectOrder={handleSelectOrder} />}
         {state.activeTab === '订单管理' && <OrderManagementDashboard onSelectOrder={handleSelectOrder} />}
+        {state.activeTab === '货代履约' && <ForwarderDashboard onSelectOrder={handleSelectOrder} />}
         {state.activeTab === '返回件链路' && <ReturnsDashboard onSelectReturn={handleSelectReturn} />}
       </main>
       <GlassTooltip tooltip={tooltip} />

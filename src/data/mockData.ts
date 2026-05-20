@@ -124,13 +124,13 @@ export const SUPPLIERS = [
 
 // ==================== CARRIERS / FORWARDERS ====================
 export const CARRIERS: Forwarder[] = [
-  { id: 'FF-01', code: 'FWD-01', name: 'DHL Global Forwarding', type: '海外', pickupTimeliness: 92, airportOpTimeliness: 88, deliveryTimeliness: 85, onTimeRate: 87, uploadRate: 94, exceptionRate: 3.2, totalOrders: 156, delayedOrders: 18, delayRatio: 11.5, avgDelayHours: 4.2, trend: 'up', compositeScore: 89.2 },
-  { id: 'FF-02', code: 'FWD-02', name: 'Kuehne+Nagel', type: '海外', pickupTimeliness: 88, airportOpTimeliness: 91, deliveryTimeliness: 90, onTimeRate: 89, uploadRate: 91, exceptionRate: 2.8, totalOrders: 128, delayedOrders: 14, delayRatio: 10.9, avgDelayHours: 3.8, trend: 'stable', compositeScore: 90.5 },
-  { id: 'FF-03', code: 'FWD-03', name: 'Expeditors', type: '海外', pickupTimeliness: 85, airportOpTimeliness: 87, deliveryTimeliness: 88, onTimeRate: 86, uploadRate: 88, exceptionRate: 4.1, totalOrders: 98, delayedOrders: 16, delayRatio: 16.3, avgDelayHours: 5.6, trend: 'down', compositeScore: 84.0 },
-  { id: 'FF-04', code: 'FWD-04', name: 'DB Schenker', type: '海外', pickupTimeliness: 90, airportOpTimeliness: 85, deliveryTimeliness: 82, onTimeRate: 84, uploadRate: 85, exceptionRate: 5.0, totalOrders: 112, delayedOrders: 22, delayRatio: 19.6, avgDelayHours: 6.2, trend: 'down', compositeScore: 84.3 },
-  { id: 'FF-05', code: 'FWD-05', name: '顺丰供应链(香港)', type: '香港', pickupTimeliness: 95, airportOpTimeliness: 93, deliveryTimeliness: 94, onTimeRate: 93, uploadRate: 97, exceptionRate: 1.5, totalOrders: 203, delayedOrders: 12, delayRatio: 5.9, avgDelayHours: 2.1, trend: 'up', compositeScore: 95.8 },
-  { id: 'FF-06', code: 'FWD-06', name: '顺丰速运', type: '海外', pickupTimeliness: 96, airportOpTimeliness: 94, deliveryTimeliness: 95, onTimeRate: 94, uploadRate: 98, exceptionRate: 1.2, totalOrders: 320, delayedOrders: 8, delayRatio: 2.5, avgDelayHours: 1.5, trend: 'up', compositeScore: 96.5 },
-  { id: 'FF-07', code: 'FWD-07', name: '中国邮政', type: '海外', pickupTimeliness: 85, airportOpTimeliness: 82, deliveryTimeliness: 80, onTimeRate: 81, uploadRate: 78, exceptionRate: 6.5, totalOrders: 89, delayedOrders: 25, delayRatio: 28.1, avgDelayHours: 8.2, trend: 'down', compositeScore: 79.5 },
+  { id: 'FF-01', code: 'FWD-01', name: 'DHL Global Forwarding', type: '海外', pickupTimeliness: 92, airportOpTimeliness: 88, deliveryTimeliness: 85, onTimeRate: 87, uploadRate: 94, exceptionRate: 3.2, totalOrders: 156, delayedOrders: 18, delayRatio: 11.5, avgDelayHours: 4.2, trend: 'up', compositeScore: 89.2, avgPickupHours: 2.8, avgOperationHours: 4.2 },
+  { id: 'FF-02', code: 'FWD-02', name: 'Kuehne+Nagel', type: '海外', pickupTimeliness: 88, airportOpTimeliness: 91, deliveryTimeliness: 90, onTimeRate: 89, uploadRate: 91, exceptionRate: 2.8, totalOrders: 128, delayedOrders: 14, delayRatio: 10.9, avgDelayHours: 3.8, trend: 'stable', compositeScore: 90.5, avgPickupHours: 2.5, avgOperationHours: 3.8 },
+  { id: 'FF-03', code: 'FWD-03', name: 'Expeditors', type: '海外', pickupTimeliness: 85, airportOpTimeliness: 87, deliveryTimeliness: 88, onTimeRate: 86, uploadRate: 88, exceptionRate: 4.1, totalOrders: 98, delayedOrders: 16, delayRatio: 16.3, avgDelayHours: 5.6, trend: 'down', compositeScore: 84.0, avgPickupHours: 4.5, avgOperationHours: 5.0 },
+  { id: 'FF-04', code: 'FWD-04', name: 'DB Schenker', type: '海外', pickupTimeliness: 90, airportOpTimeliness: 85, deliveryTimeliness: 82, onTimeRate: 84, uploadRate: 85, exceptionRate: 5.0, totalOrders: 112, delayedOrders: 22, delayRatio: 19.6, avgDelayHours: 6.2, trend: 'down', compositeScore: 84.3, avgPickupHours: 4.2, avgOperationHours: 5.5 },
+  { id: 'FF-05', code: 'FWD-05', name: '顺丰供应链(香港)', type: '香港', pickupTimeliness: 95, airportOpTimeliness: 93, deliveryTimeliness: 94, onTimeRate: 93, uploadRate: 97, exceptionRate: 1.5, totalOrders: 203, delayedOrders: 12, delayRatio: 5.9, avgDelayHours: 2.1, trend: 'up', compositeScore: 95.8, avgPickupHours: 1.8, avgOperationHours: 2.5 },
+  { id: 'FF-06', code: 'FWD-06', name: '顺丰速运', type: '海外', pickupTimeliness: 96, airportOpTimeliness: 94, deliveryTimeliness: 95, onTimeRate: 94, uploadRate: 98, exceptionRate: 1.2, totalOrders: 320, delayedOrders: 8, delayRatio: 2.5, avgDelayHours: 1.5, trend: 'up', compositeScore: 96.5, avgPickupHours: 1.5, avgOperationHours: 2.0 },
+  { id: 'FF-07', code: 'FWD-07', name: '中国邮政', type: '海外', pickupTimeliness: 85, airportOpTimeliness: 82, deliveryTimeliness: 80, onTimeRate: 81, uploadRate: 78, exceptionRate: 6.5, totalOrders: 89, delayedOrders: 25, delayRatio: 28.1, avgDelayHours: 8.2, trend: 'down', compositeScore: 79.5, avgPickupHours: 5.5, avgOperationHours: 6.5 },
 ];
 
 // ==================== ORDERS (图一: 全球零部件采购物流) ====================
@@ -635,8 +635,8 @@ export const NODE_METRICS: NodeMetric[] = [
 
 // ==================== ALERTS ====================
 export const ALERTS: Alert[] = [
-  { id: 'ALT-001', level: '高', title: 'AOG订单严重超时', message: 'PO-2026-051001 已滞留香港机场超24h，触发红色预警，建议立即联系货代顺丰供应链协调二程航班', orderId: 'ORD-001', timestamp: '2026-05-12 14:30:00', acknowledged: false },
-  { id: 'ALT-002', level: '高', title: 'AOG订单备货延迟', message: 'PO-2026-051002 快递揽收环节已超时6h，供应商Boeing尚未完成包装', orderId: 'ORD-002', timestamp: '2026-05-12 12:00:00', acknowledged: false },
+  { id: 'ALT-001', level: '高', title: '急件订单严重超时', message: 'PO-2026-051001 已滞留香港机场超24h，触发红色预警，建议立即联系货代顺丰供应链协调二程航班', orderId: 'ORD-001', timestamp: '2026-05-12 14:30:00', acknowledged: false },
+  { id: 'ALT-002', level: '高', title: '急件订单备货延迟', message: 'PO-2026-051002 快递揽收环节已超时6h，供应商Boeing尚未完成包装', orderId: 'ORD-002', timestamp: '2026-05-12 12:00:00', acknowledged: false },
   { id: 'ALT-003', level: '中', title: '进口清关时效偏差', message: 'PO-2026-051010 进口清关耗时7.2小时，超出标准时效80%', orderId: 'ORD-010', timestamp: '2026-05-12 10:30:00', acknowledged: false },
   { id: 'ALT-004', level: '中', title: '货代提货超时', message: '货代DB Schenker在订单 PO-2026-051010 海外仓发货环节耗时6.5小时，超出标准时效62%', orderId: 'ORD-010', timestamp: '2026-05-12 08:00:00', acknowledged: true },
   { id: 'ALT-005', level: '低', title: '返回件超期提醒', message: 'RO-2026-051003 返回件已超期1天，当前节点: 提货交运', orderId: 'RTO-003', timestamp: '2026-05-11 09:00:00', acknowledged: false },
@@ -647,7 +647,7 @@ export const ALERTS: Alert[] = [
 // ==================== KPI DATA ====================
 export const KPI_DATA: KPI[] = [
   { label: '平均全链路时效', value: '9.2', unit: '天', trend: 'down', subtitle: '常规订单', cardClass: '', tooltip: '从订单确认到到货验收的平均总时长。目标值≤10天，当前9.2天，已达标。' },
-  { label: '在途订单总数', value: 18, unit: '单', trend: 'neutral', subtitle: '含AOG/常规/返回件', cardClass: '', tooltip: '当前处于运输过程中的所有订单总数，包括AOG紧急订单、常规采购订单和返回件订单。' },
+  { label: '在途订单总数', value: 18, unit: '单', trend: 'neutral', subtitle: '含急件/常规/返回件', cardClass: '', tooltip: '当前处于运输过程中的所有订单总数，包括急件订单、常规采购订单和返回件订单。' },
   { label: '在途订单异常率', value: '12', unit: '%', trend: 'down', subtitle: '3条预警/超时', cardClass: 'warning-card', tooltip: '在途订单中状态为预警或超时的订单占比。目标值≤15%，当前12%，已达标。' },
   { label: '准时交付率(OTD)', value: '87', unit: '%', trend: 'up', subtitle: '目标 ≥90%', cardClass: 'success-card', tooltip: 'On Time Delivery：实际到达时间在承诺ETA范围内的订单占比。目标值≥90%，当前87%，接近达标。' },
   { label: '货代上传及时率', value: '92', unit: '%', trend: 'up', subtitle: '5家货代平均', cardClass: 'purple-card', tooltip: '货代在订单各节点按时上传物流轨迹数据的及时率均值。目标值≥90%，当前92%，已达标。' },
@@ -656,9 +656,8 @@ export const KPI_DATA: KPI[] = [
 // ==================== NAV TABS ====================
 export const NAV_TABS: TabDef[] = [
   { id: '全链路监控', label: '全链路监控' },
-  { id: '环节时效看板', label: '环节时效看板' },
-  { id: '货代履约', label: '货代履约' },
   { id: '订单管理', label: '订单管理' },
+  { id: '货代履约', label: '货代履约' },
   { id: '返回件链路', label: '返回件链路' },
 ];
 

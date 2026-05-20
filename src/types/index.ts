@@ -143,6 +143,7 @@ export interface Forwarder {
   code: string;
   name: string;
   type: '海外' | '香港';
+  // 抽象得分（0-100，雷达图/综合评分用）
   pickupTimeliness: number;
   airportOpTimeliness: number;
   deliveryTimeliness: number;
@@ -155,6 +156,9 @@ export interface Forwarder {
   avgDelayHours: number;
   trend: 'up' | 'down' | 'stable';
   compositeScore: number;
+  // 原始业务值（PRD Demo 新增）
+  avgPickupHours: number;      // 平均提货时效(h)
+  avgOperationHours: number;   // 平均操作时效(h)
 }
 
 export interface Alert {
@@ -183,4 +187,4 @@ export interface TabDef {
   badge?: number;
 }
 
-export type TabId = '全链路监控' | '环节时效看板' | '货代履约' | '订单管理' | '返回件链路';
+export type TabId = '全链路监控' | '订单管理' | '货代履约' | '返回件链路';

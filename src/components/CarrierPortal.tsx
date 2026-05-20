@@ -62,12 +62,6 @@ const I18N = {
   },
 };
 
-const STATUS_OPTIONS = [
-  { value: 'normal', zh: '正常', en: 'Normal', color: '#10b981' },
-  { value: 'warning', zh: '预警', en: 'Warning', color: '#f59e0b' },
-  { value: 'overdue', zh: '超时', en: 'Overdue', color: '#ef4444' },
-];
-
 export const CarrierPortal: React.FC = () => {
   const { state, setView, setCarrierPortalLang } = useDashboard();
   const lang = state.carrierPortalLang;
@@ -78,7 +72,6 @@ export const CarrierPortal: React.FC = () => {
   const myOrders = ORDERS.filter(o => o.forwarder === myCarrier.code && o.node < 10);
   const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState(1);
-  const [selectedStatus, setSelectedStatus] = useState('normal');
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const radarRef = useRef<HTMLDivElement>(null);
@@ -296,22 +289,6 @@ export const CarrierPortal: React.FC = () => {
                       <option key={n.id} value={n.id}>{n.name}</option>
                     ))}
                   </select>
-                  <div className="flex gap-1">
-                    {STATUS_OPTIONS.map(s => (
-                      <button
-                        key={s.value}
-                        onClick={() => setSelectedStatus(s.value)}
-                        className="flex-1 py-1 rounded text-[10px] font-medium transition-all"
-                        style={{
-                          background: selectedStatus === s.value ? `${s.color}20` : 'transparent',
-                          color: selectedStatus === s.value ? s.color : '#64748b',
-                          border: selectedStatus === s.value ? `1px solid ${s.color}50` : '1px solid transparent',
-                        }}
-                      >
-                        {lang === 'zh' ? s.zh : s.en}
-                      </button>
-                    ))}
-                  </div>
                   <button className="w-full py-1.5 rounded text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors">
                     {t.submit}
                   </button>
@@ -338,7 +315,7 @@ export const CarrierPortal: React.FC = () => {
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-mono-data text-sky-400">{o.po}</span>
-                      {o.urgency === 'AOG' && <span className="tag tag-aog">AOG</span>}
+                      {o.urgency === 'AOG' && <span className="tag tag-aog">急件</span>}
                     </div>
                     <div className="text-[10px] text-slate-400 mt-0.5 truncate">{o.partName}</div>
                     <div className="flex items-center justify-between mt-1">

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldAlert, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useDashboard } from '@/context/DashboardContext';
 import { NAV_TABS } from '@/data/mockData';
 import type { TabId } from '@/types';
 
 export const TopNavigation: React.FC = () => {
-  const { state, setActiveTab, toggleAOGMode, setView } = useDashboard();
+  const { state, setActiveTab, setView } = useDashboard();
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -53,25 +53,8 @@ export const TopNavigation: React.FC = () => {
         ))}
       </nav>
 
-      {/* Right: Clock, AOG, Carrier Entry */}
+      {/* Right: Clock, Carrier Entry */}
       <div className="flex items-center gap-4">
-        {/* AOG Toggle */}
-        <button
-          onClick={toggleAOGMode}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-md transition-all duration-300"
-          style={{
-            background: state.aogMode ? 'rgba(255, 42, 85, 0.2)' : 'rgba(255, 42, 85, 0.08)',
-            border: `1px solid ${state.aogMode ? 'rgba(255, 42, 85, 0.5)' : 'rgba(255, 42, 85, 0.2)'}`,
-          }}
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: '#ef4444' }} />
-            <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: '#ef4444' }} />
-          </span>
-          <ShieldAlert className="w-3.5 h-3.5" style={{ color: '#ef4444' }} />
-          <span className="font-medium text-[12px]" style={{ color: '#ef4444' }}>AOG应急</span>
-        </button>
-
         {/* Carrier Entry */}
         <button
           onClick={() => setView('carrier-portal')}

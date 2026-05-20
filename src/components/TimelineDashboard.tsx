@@ -66,7 +66,7 @@ export const TimelineDashboard: React.FC = () => {
   const heatmapRef = useRef<HTMLDivElement>(null);
   const heatmapChart = useRef<echarts.ECharts | null>(null);
   const [timeRange, setTimeRange] = useState<TimeRangeValue>('month');
-  const [urgencyFilter, setUrgencyFilter] = useState<'全部' | 'AOG' | '常规'>('全部');
+  const [urgencyFilter, setUrgencyFilter] = useState<'全部' | '急件' | '常规'>('全部');
   const [activeRoute, setActiveRoute] = useState<RouteCategory | 'all'>('all');
 
   useEffect(() => {
@@ -284,7 +284,7 @@ export const TimelineDashboard: React.FC = () => {
         <div className="flex items-center gap-3">
           {/* 订单类型筛选 */}
           <div className="flex gap-1">
-            {(['全部', 'AOG', '常规'] as const).map(f => (
+            {(['全部', '急件', '常规'] as const).map(f => (
               <button key={f} onClick={() => setUrgencyFilter(f)}
                 className="px-3 py-1 rounded text-xs transition-all"
                 style={{ background: urgencyFilter === f ? 'rgba(139,92,246,0.15)' : 'transparent', color: urgencyFilter === f ? '#a78bfa' : '#64748b', border: urgencyFilter === f ? '1px solid rgba(139,92,246,0.3)' : '1px solid transparent' }}>{f}</button>

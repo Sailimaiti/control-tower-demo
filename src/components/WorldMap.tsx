@@ -169,7 +169,7 @@ export const WorldMap: React.FC = () => {
         </div>
         <div className="flex gap-3">
           {[
-            { c: '#c026d3', l: 'AOG' },
+            { c: '#c026d3', l: '急件' },
             { c: '#3b82f6', l: '常规' },
             { c: '#ef4444', l: '超时' },
             { c: '#10b981', l: '已完成' },
